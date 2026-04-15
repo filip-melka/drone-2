@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tello Drone Controller</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div id="container">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+
+        <div id="controls">
+            <button id="btn-takeoff">TAKEOFF</button>
+            <button id="btn-land">LAND</button>
+            <button id="btn-rtb" title="Return to takeoff point and land">RTB</button>
+            <select id="search-target">
+                <option value="person">person</option>
+                <option value="backpack">backpack</option>
+                <option value="umbrella">umbrella</option>
+                <option value="handbag">handbag</option>
+                <option value="suitcase">suitcase</option>
+                <option value="bottle">bottle</option>
+                <option value="cup">cup</option>
+                <option value="chair">chair</option>
+                <option value="couch">couch</option>
+                <option value="potted plant">potted plant</option>
+                <option value="laptop">laptop</option>
+                <option value="keyboard">keyboard</option>
+                <option value="cell phone">cell phone</option>
+                <option value="car">car</option>
+                <option value="dog">dog</option>
+                <option value="cat">cat</option>
+                <option value="bicycle">bicycle</option>
+                <option value="bird">bird</option>
+                <option value="bench">bench</option>
+                <option value="sports ball">sports ball</option>
+                <option value="kite">kite</option>
+            </select>
+            <button id="btn-search">SEARCH</button>
+        </div>
+
+        <div id="search-status"></div>
+
+        <button id="btn-emergency" title="Emergency stop — cuts motors immediately (Escape)">
+            EMERGENCY
+        </button>
+
+        <div id="status">
+            <span id="ws-indicator"></span><span id="ws-label">Disconnected</span>
+            <br />
+            LR: <span id="val-lr">   0</span>
+            &nbsp;FB: <span id="val-fb">   0</span>
+            &nbsp;UD: <span id="val-ud">   0</span>
+            &nbsp;YAW: <span id="val-yaw">   0</span>
+            <br />
+            x: <span id="pos-x">    0.0</span>cm
+            &nbsp;y: <span id="pos-y">    0.0</span>cm
+            &nbsp;z: <span id="pos-z">    0.0</span>cm
+            &nbsp;hdg: <span id="pos-hdg">  0.0</span>°
+            <br />
+            bat: <span id="bat">--</span>%
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
