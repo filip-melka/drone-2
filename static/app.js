@@ -319,8 +319,6 @@ async function initCamera() {
     video.srcObject = stream;
     await new Promise((res) => { video.onloadedmetadata = res; });
     await video.play();
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
 }
 
 // ── Joystick maths ───────────────────────────────────────────────────────────
@@ -364,13 +362,32 @@ function drawDroneFrame() {
     }
 
     if (!droneFrame) {
-        ctx.fillStyle = "#000";
-        ctx.fillRect(0, 0, cw, ch);
-        ctx.fillStyle = "rgba(255,255,255,0.25)";
-        ctx.font = "bold 24px monospace";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("NO DRONE FEED", cw / 2, ch / 2);
+        // Fallback: draw browser webcam directly when server isn't sending frames
+        if (video.readyState >= 2) {
+            ctx.save();
+            ctx.translate(cw, 0);
+            ctx.scale(-1, 1);  // mirror to match hand-skeleton display
+            ctx.drawImage(video, 0, 0, cw, ch);
+            ctx.restore();
+            ctx.fillStyle = "rgba(0,0,0,0.45)";
+            ctx.fillRect(0, 0, 190, 26);
+            ctx.fillStyle = "rgba(255,80,80,0.95)";
+            ctx.font = "bold 13px monospace";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText("SIMULATED FEED", 8, 13);
+        } else {
+            ctx.fillStyle = "#0a0a2e";
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 28px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("NO DRONE FEED", cw / 2, ch / 2);
+            ctx.font = "16px monospace";
+            ctx.fillStyle = "rgba(255,255,255,0.6)";
+            ctx.fillText("Waiting for camera…", cw / 2, ch / 2 + 40);
+        }
         return;
     }
 
@@ -529,16 +546,15 @@ function drawDetectionOverlay() {
 async function main() {
     connectWS();
 
-    const [landmarker] = await Promise.all([initMediaPipe(), initCamera()]);
-
+    let landmarker = null;
     let lastVideoTime = -1;
     let lastHands = { left: null, right: null };
 
     function loop(timestamp) {
         requestAnimationFrame(loop);
 
-        // Run MediaPipe only when the webcam has a new frame
-        if (video.currentTime !== lastVideoTime) {
+        // Run MediaPipe only when ready and webcam has a new frame
+        if (landmarker && video.currentTime !== lastVideoTime) {
             lastVideoTime = video.currentTime;
             const result = landmarker.detectForVideo(video, timestamp);
             lastHands = parseHands(result);
@@ -600,7 +616,20 @@ async function main() {
         }
     }
 
-    requestAnimationFrame(loop);
+    // Size canvas on first animation frame (guarantees layout is complete)
+    requestAnimationFrame((ts) => {
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+        loop(ts);
+    });
+
+    // Init camera + MediaPipe in background — hand control is a progressive enhancement
+    try {
+        const [lm] = await Promise.all([initMediaPipe(), initCamera()]);
+        landmarker = lm;
+    } catch (err) {
+        console.warn("MediaPipe / camera init failed — hand control unavailable:", err);
+    }
 }
 
 main().catch(console.error);

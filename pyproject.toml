@@ -8,6 +8,7 @@ dependencies = [
     "fastapi>=0.111",
     "uvicorn[standard]>=0.29",
     "ultralytics>=8.2",
-    "opencv-python-headless>=4.9",
+    "opencv-python>=4.9",
     "djitellopy>=2.5",
+    "websockets>=16.0",
 ]
